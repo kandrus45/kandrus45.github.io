@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Kade Andrus's from-scratch page about running.">
+    <title>Kade Andrus | Running (From-Scratch Page)</title>
+    <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+    <!-- Custom CSS 2: written from scratch, no Bootstrap -->
+    <link rel="stylesheet" href="../css/scratch.css">
+</head>
+<body id="top">
+    <!-- Navigation -->
+    <div class="top-nav">
+        <span class="brand">Kade Andrus</span>
+        <nav>
+            <a href="../index.html">Home</a>
+            <a href="../about.html">About &amp; R&eacute;sum&eacute;</a>
+            <a href="#running-tips">Running Tips</a>
+            <a href="#watch">Watch &amp; Explore</a>
+            <a class="app-link" href="app.html">Sauna Session Planner App</a>
+        </nav>
+    </div>
+
+    <!-- Hero: image floated beside text -->
+    <div class="hero">
+        <img class="hero-image" src="../images/running-sunrise.svg" alt="Illustration of a runner on a road at sunrise with mountains and a 13.1 mile marker">
+        <div class="hero-text">
+            <p class="eyebrow">From-Scratch Page &middot; My Hobby</p>
+            <h1>Running Toward the Next Goal</h1>
+            <p class="lead">
+                Outside of class and work, running is one of my favorite ways to stay active and clear my head.
+                I have completed a half marathon, and every mile I log reminds me that steady effort adds up.
+            </p>
+            <!-- On-page anchor: jumps to the #running-tips section on this same page -->
+            <a class="jump-link" href="#running-tips">Jump to my running tips &darr;</a>
+        </div>
+    </div>
+
+    <!-- Why I run + nested lists -->
+    <div class="content-row">
+        <div class="card why-card">
+            <h2>Why I Run</h2>
+            <p>
+                Running is simple: no special equipment, just a pair of shoes and a road. It gives me time to think,
+                helps me stay disciplined, and teaches me to keep going when things get uncomfortable.
+                Those are the same habits I try to bring to school and work.
+            </p>
+        </div>
+
+        <div class="card plan-card" id="running-tips">
+            <h2>My Running Plan &amp; Tips</h2>
+            <!-- Ordered list with an unordered list nested inside it -->
+            <ol class="plan-list">
+                <li>
+                    <strong>Start with a warm-up</strong>
+                    <ul>
+                        <li>Five to ten minutes of easy jogging</li>
+                        <li>Dynamic stretches like leg swings and lunges</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Build distance slowly</strong>
+                    <ul>
+                        <li>Add a little mileage each week</li>
+                        <li>Mix in one longer run on the weekend</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Recover well</strong>
+                    <ul>
+                        <li>Cool down and stretch after each run</li>
+                        <li>Drink water and get enough sleep</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Stay motivated</strong>
+                    <ul>
+                        <li>Set a goal race, like a half marathon</li>
+                        <li>Track progress and celebrate small wins</li>
+                    </ul>
+                </li>
+            </ol>
+            <a class="back-top" href="#top">&uarr; Back to top</a>
+        </div>
+    </div>
+
+    <!-- Media: YouTube + Tableau -->
+    <div class="media-section" id="watch">
+        <h2>Watch &amp; Explore</h2>
+
+        <div class="media-grid">
+            <div class="media-card">
+                <h3>Running Form Tips</h3>
+                <p>A short video on running technique from the Global Triathlon Network.</p>
+                <div class="video-wrapper">
+                    <iframe src="https://www.youtube-nocookie.com/embed/brFHyOtTwH4"
+                            title="What Is Perfect Running Form? | Run Technique Tips For All Runners"
+                            allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            referrerpolicy="strict-origin-when-cross-origin"
+                            allowfullscreen></iframe>
+                </div>
+            </div>
+
+            <div class="media-card tableau-card">
+                <h3>Marathon Training Dashboard</h3>
+                <p>&ldquo;From London to New York, in 500 miles&rdquo;: an interactive Tableau Public dashboard of a New York City Marathon training program. Click anywhere in the dashboard to highlight across the views.</p>
+                <!-- Live interactive Tableau Public viz: official Tableau embed code -->
+                <div class="tableau-wrapper">
+                    <div class="tableauPlaceholder" id="vizKadeRunning" style="position: relative">
+                        <noscript><a href="https://public.tableau.com/views/NYMarathon/NYCMarathon"><img alt="NYC Marathon training dashboard" src="https://public.tableau.com/static/images/NY/NYMarathon/NYCMarathon/1_rss.png" style="border: none"></a></noscript>
+                        <object class="tableauViz" style="display:none;">
+                            <param name="host_url" value="https%3A%2F%2Fpublic.tableau.com%2F">
+                            <param name="embed_code_version" value="3">
+                            <param name="site_root" value="">
+                            <param name="name" value="NYMarathon&#47;NYCMarathon">
+                            <param name="tabs" value="no">
+                            <param name="toolbar" value="yes">
+                            <param name="static_image" value="https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;NY&#47;NYMarathon&#47;NYCMarathon&#47;1.png">
+                            <param name="animate_transition" value="yes">
+                            <param name="display_static_image" value="yes">
+                            <param name="display_spinner" value="yes">
+                            <param name="display_overlay" value="yes">
+                            <param name="display_count" value="yes">
+                            <param name="language" value="en-US">
+                        </object>
+                    </div>
+                    <script type="text/javascript">
+                        var divElement = document.getElementById('vizKadeRunning');
+                        var vizElement = divElement.getElementsByTagName('object')[0];
+                        // Fit the viz to the available width (the dashboard is 1100 x 927).
+                        // The published dashboard is a fixed 1200 x 1227 layout, so give it that size when
+                        // there is room; on narrower screens the wrapper below scrolls sideways.
+                        var w = Math.min(1200, divElement.offsetWidth || 1200);
+                        vizElement.style.width = w + 'px';
+                        vizElement.style.height = Math.round(w * 1227 / 1200) + 'px';
+                        var scriptElement = document.createElement('script');
+                        scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+                        vizElement.parentNode.insertBefore(scriptElement, vizElement);
+                    </script>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Call to action: web app -->
+    <div class="app-banner">
+        <div class="app-banner-text">
+            <h2>Try My Web App</h2>
+            <p>I built a Sauna Session Planner that designs a custom sauna routine and runs a live interval timer.</p>
+        </div>
+        <a class="button" href="app.html">Open the Sauna Session Planner &rarr;</a>
+    </div>
+
+    <div class="footer">
+        <p>&copy; 2026 Kade Andrus &middot; IS 201 Final Web Development Project</p>
+        <p><a href="../index.html">Back to the professional home page</a></p>
+    </div>
+</body>
+</html>

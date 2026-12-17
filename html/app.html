@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Sauna Session Planner: build a custom sauna routine and run a guided interval timer. Works fully offline.">
+<title>Sauna Session Planner | Kade Andrus</title>
+<link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+<style>
+  :root {
+    --navy: #071a3a;
+    --navy-2: #0d2b5e;
+    --blue: #1f6feb;
+    --blue-soft: #5aa2ff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --line: #d6deea;
+    --bg: #eef3fb;
+    --card: #ffffff;
+    --heat: #d9480f;
+    --cool: #1c7ed6;
+    --rest: #2f9e44;
+    --prep: #6741d9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  header.top {
+    background: linear-gradient(135deg, var(--navy), var(--navy-2));
+    color: #fff;
+    padding: 14px 24px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  header.top .brand { font-weight: 700; letter-spacing: .3px; }
+  header.top nav a { color: #dbe6f7; text-decoration: none; margin-left: 16px; font-size: .95rem; }
+  header.top nav a:hover { color: #fff; text-decoration: underline; }
+  .hero { background: linear-gradient(135deg, var(--navy), var(--navy-2)); color: #fff; padding: 8px 24px 40px; }
+  .hero-inner { max-width: 1100px; margin: 0 auto; }
+  .hero h1 { margin: 16px 0 6px; font-size: 2.2rem; }
+  .hero p { margin: 0; color: #cfe0fa; max-width: 680px; }
+  main { max-width: 1100px; margin: -22px auto 40px; padding: 0 16px; display: grid; grid-template-columns: 340px 1fr; gap: 20px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(7,26,58,.08); }
+  .card h2 { margin: 0 0 12px; font-size: 1.15rem; color: var(--navy-2); }
+  label { display: block; font-weight: 600; font-size: .9rem; margin: 12px 0 6px; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label {
+    margin: 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer;
+    font-weight: 600; font-size: .9rem; background: #fff; color: var(--muted);
+  }
+  .seg input:checked + label { background: var(--navy-2); color: #fff; border-color: var(--navy-2); }
+  .seg input:focus-visible + label { outline: 3px solid var(--blue-soft); outline-offset: 2px; }
+  select, input[type=range] { width: 100%; }
+  select { padding: 9px; border-radius: 8px; border: 1px solid var(--line); font-size: 1rem; background: #fff; }
+  .range-row { display: flex; align-items: center; gap: 10px; }
+  .range-row output { min-width: 62px; font-weight: 700; color: var(--navy-2); text-align: right; }
+  button {
+    font: inherit; font-weight: 700; border: 0; border-radius: 8px; padding: 11px 18px; cursor: pointer;
+    background: var(--blue); color: #fff;
+  }
+  button:hover { background: #1558c0; }
+  button.secondary { background: #fff; color: var(--navy-2); border: 1px solid var(--navy-2); }
+  button.secondary:hover { background: #eaf1fc; }
+  button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); padding: 6px 10px; font-size: .85rem; }
+  button:focus-visible { outline: 3px solid var(--blue-soft); outline-offset: 2px; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .full { width: 100%; margin-top: 18px; }
+  .stack { display: grid; gap: 20px; }
+
+  .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 600px) { .summary { grid-template-columns: repeat(2, 1fr); } }
+  .stat { background: #f4f8ff; border: 1px solid var(--line); border-radius: 10px; padding: 10px; text-align: center; }
+  .stat b { display: block; font-size: 1.35rem; color: var(--navy-2); }
+  .stat span { font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+
+  .timeline { display: flex; height: 26px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); margin: 6px 0 4px; }
+  .timeline div { height: 100%; position: relative; transition: opacity .2s; }
+  .timeline div.done { opacity: .35; }
+  .timeline div.current { outline: 3px solid var(--navy); outline-offset: -3px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .82rem; color: var(--muted); margin-bottom: 8px; }
+  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .c-heat { background: var(--heat); } .c-cool { background: var(--cool); } .c-rest { background: var(--rest); } .c-prep { background: var(--prep); }
+
+  ol.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  ol.steps li { display: grid; grid-template-columns: 8px 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  ol.steps li .bar { width: 8px; height: 100%; min-height: 34px; border-radius: 4px; }
+  ol.steps li strong { display: block; }
+  ol.steps li small { color: var(--muted); }
+  ol.steps li .dur { font-weight: 700; color: var(--navy-2); white-space: nowrap; }
+  ol.steps li.current { border-color: var(--navy-2); box-shadow: 0 0 0 2px var(--blue-soft); }
+  ol.steps li.done { opacity: .5; }
+
+  .timer-wrap { display: grid; grid-template-columns: 220px 1fr; gap: 20px; align-items: center; }
+  @media (max-width: 600px) { .timer-wrap { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
+  .ring { position: relative; width: 200px; height: 200px; }
+  .ring svg { transform: rotate(-90deg); }
+  .ring .track { fill: none; stroke: #e4ebf7; stroke-width: 14; }
+  .ring .prog { fill: none; stroke: var(--blue); stroke-width: 14; stroke-linecap: round; transition: stroke .3s; }
+  .ring .time { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .ring .time b { font-size: 2.4rem; font-variant-numeric: tabular-nums; color: var(--navy); }
+  .ring .time span { font-size: .85rem; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+  .phase-title { font-size: 1.5rem; font-weight: 800; margin: 0; }
+  .phase-tip { color: var(--muted); margin: 4px 0 12px; min-height: 3em; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+  .toggles { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: .88rem; color: var(--muted); }
+  .toggles label { display: flex; align-items: center; gap: 6px; font-weight: 500; margin: 0; }
+
+  .tips { margin: 0; padding-left: 18px; color: var(--muted); }
+  .tips li { margin-bottom: 4px; }
+  .checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  .checks label { display: flex; gap: 8px; align-items: center; margin: 0; font-weight: 500; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 700px) { .two { grid-template-columns: 1fr; } }
+
+  .log-stats { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; }
+  .log-stats .stat { flex: 1 1 100px; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .5px; }
+  .empty { color: var(--muted); font-style: italic; }
+
+  .disclaimer-top { margin-top: 16px; }
+  .disclaimer { font-size: .82rem; color: var(--muted); border-left: 4px solid var(--blue-soft); padding: 8px 12px; background: #f4f8ff; border-radius: 0 8px 8px 0; }
+  footer { text-align: center; padding: 20px; color: var(--muted); font-size: .88rem; }
+  footer a { color: var(--navy-2); font-weight: 600; }
+  .sr { position: absolute; left: -9999px; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">Kade Andrus</div>
+  <nav>
+    <a href="scratch.html">&larr; Back to my running page</a>
+    <a href="../index.html">Home</a>
+    <a href="../about.html">About &amp; R&eacute;sum&eacute;</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <h1>Sauna Session Planner</h1>
+    <p>Pick your sauna, goal, and time. I'll build a round-by-round routine with safe, beginner-friendly pacing, then guide you through it with a live interval timer.</p>
+  </div>
+</section>
+
+<main>
+  <!-- LEFT: controls -->
+  <aside class="card" aria-label="Plan settings">
+    <h2>1. Build your session</h2>
+
+    <label id="lbl-type">Sauna type</label>
+    <div class="seg" role="radiogroup" aria-labelledby="lbl-type">
+      <input type="radio" name="type" id="type-trad" value="trad" checked><label for="type-trad">Traditional (barrel / cube)</label>
+      <input type="radio" name="type" id="type-ir" value="ir"><label for="type-ir">Infrared</label>
+    </div>
+
+    <label for="goal">Goal for today</label>
+    <select id="goal">
+      <option value="relax">Relax &amp; unwind</option>
+      <option value="recover">Post-workout recovery</option>
+      <option value="focus">Mental reset &amp; focus</option>
+      <option value="social">Social / friends session</option>
+    </select>
+
+    <label id="lbl-exp">Experience level</label>
+    <div class="seg" role="radiogroup" aria-labelledby="lbl-exp">
+      <input type="radio" name="exp" id="exp-1" value="1" checked><label for="exp-1">Beginner</label>
+      <input type="radio" name="exp" id="exp-2" value="2"><label for="exp-2">Regular</label>
+      <input type="radio" name="exp" id="exp-3" value="3"><label for="exp-3">Experienced</label>
+    </div>
+
+    <label for="total">Total time available</label>
+    <div class="range-row">
+      <input type="range" id="total" min="20" max="120" step="5" value="45">
+      <output id="totalOut" for="total">45 min</output>
+    </div>
+
+    <label id="lbl-unit">Temperature units</label>
+    <div class="seg" role="radiogroup" aria-labelledby="lbl-unit">
+      <input type="radio" name="unit" id="unit-f" value="F" checked><label for="unit-f">&deg;F</label>
+      <input type="radio" name="unit" id="unit-c" value="C"><label for="unit-c">&deg;C</label>
+    </div>
+
+    <button class="full" id="btnGenerate" type="button">Generate my plan</button>
+    <p class="disclaimer disclaimer-top">
+      General wellness info only, not medical advice. Check with a doctor first if you are pregnant or have heart, blood-pressure, or other health conditions. Leave right away if you feel dizzy or unwell, and never use a sauna after alcohol.
+    </p>
+  </aside>
+
+  <!-- RIGHT: plan, timer, extras -->
+  <div class="stack">
+    <section class="card" id="planCard" aria-live="polite">
+      <h2>2. Your plan</h2>
+      <div id="planBody"></div>
+    </section>
+
+    <section class="card" id="timerCard">
+      <h2>3. Guided timer</h2>
+      <div class="timer-wrap">
+        <div class="ring" role="timer" aria-label="Time left in the current phase">
+          <svg width="200" height="200" viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="track" cx="100" cy="100" r="86"></circle>
+            <circle class="prog" id="ringProg" cx="100" cy="100" r="86" stroke-dasharray="540.35" stroke-dashoffset="0"></circle>
+          </svg>
+          <div class="time"><b id="timeLeft">00:00</b><span id="phaseSmall">Ready</span></div>
+        </div>
+        <div>
+          <p class="phase-title" id="phaseTitle">Generate a plan to begin</p>
+          <p class="phase-tip" id="phaseTip">Your guided timer will walk you through each heat and cool-down round.</p>
+          <div class="controls">
+            <button type="button" id="btnStart" disabled>Start</button>
+            <button type="button" id="btnSkip" class="secondary" disabled>Skip phase</button>
+            <button type="button" id="btnReset" class="secondary" disabled>Reset</button>
+          </div>
+          <div class="toggles">
+            <label><input type="checkbox" id="optBeep" checked> Sound alerts</label>
+            <label><input type="checkbox" id="optDemo"> Demo speed (10&times;)</label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="two">
+      <section class="card">
+        <h2>Pre-session checklist</h2>
+        <ul class="checks" id="checklist"></ul>
+      </section>
+      <section class="card">
+        <h2>Tips for your goal</h2>
+        <ul class="tips" id="tips"></ul>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Session log</h2>
+      <div class="log-stats">
+        <div class="stat"><b id="logCount">0</b><span>Sessions</span></div>
+        <div class="stat"><b id="logMin">0</b><span>Heat minutes</span></div>
+        <div class="stat"><b id="logStreak">0</b><span>Day streak</span></div>
+      </div>
+      <div id="logBody"></div>
+      <p class="disclaimer">Your log is saved only in this browser on this device (localStorage). Nothing is sent anywhere.</p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  Built with AI assistance as part of my IS 201 final project &middot;
+  <a href="scratch.html">Back to my running page</a> &middot; <a href="../index.html">Home</a>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---------- Helpers ----------
+  var $ = function (id) { return document.getElementById(id); };
+  var radio = function (name) { return document.querySelector('input[name="' + name + '"]:checked').value; };
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var fmt = function (sec) { sec = Math.max(0, Math.ceil(sec)); return pad(Math.floor(sec / 60)) + ':' + pad(sec % 60); };
+  var CIRC = 2 * Math.PI * 86;
+
+  // ---------- Plan data ----------
+  // Temperature ranges in Fahrenheit by sauna type and experience (conservative, commonly used ranges).
+  var TEMPS = {
+    trad: { 1: [150, 165], 2: [165, 180], 3: [175, 195] },
+    ir:   { 1: [110, 125], 2: [120, 135], 3: [130, 150] }
+  };
+  // Heat-round length (minutes) by sauna type and experience.
+  var HEAT = {
+    trad: { 1: 10, 2: 14, 3: 18 },
+    ir:   { 1: 15, 2: 20, 3: 25 }
+  };
+  var GOALS = {
+    relax:   { name: 'Relax & unwind', cool: 6, heatAdj: 0,  tips: [
+      'Dim the lights and leave your phone outside so your mind can slow down.',
+      'Breathe slowly: in for 4 seconds, out for 6.',
+      'Finish with a warm (not cold) rinse to keep that calm feeling.'
+    ] },
+    recover: { name: 'Post-workout recovery', cool: 5, heatAdj: -1, tips: [
+      'Wait until your heart rate settles and rehydrate before you go in.',
+      'Do gentle stretches on the bench during the last few minutes of each round.',
+      'Replace fluids and electrolytes afterward and eat something with protein.'
+    ] },
+    focus:   { name: 'Mental reset & focus', cool: 7, heatAdj: -2, tips: [
+      'Use the cool-down rounds to write down your top three priorities.',
+      'Keep rounds shorter and sharper; you want to feel clear, not drained.',
+      'A cool rinse between rounds helps you feel alert.'
+    ] },
+    social:  { name: 'Social / friends session', cool: 8, heatAdj: 0,  tips: [
+      'Agree on the timer first so everyone leaves when they need to.',
+      'Bring water for the whole group and check in with each other.',
+      'Use the cool-down breaks to chat outside, then head back in together.'
+    ] }
+  };
+  var CHECKLIST = [
+    'Drink 16 oz (about 500 mL) of water beforehand',
+    'Take off jewelry and glasses that can get hot',
+    'Quick warm rinse (no heavy lotion or oils)',
+    'Towel to sit on, and one for after',
+    'Water bottle within reach for breaks',
+    'No alcohol, and a doctor\u2019s OK if you have a health condition'
+  ];
+
+  var fToC = function (f) { return Math.round((f - 32) * 5 / 9); };
+  function tempText(range, unit) {
+    return unit === 'C'
+      ? fToC(range[0]) + '\u2013' + fToC(range[1]) + '\u00B0C'
+      : range[0] + '\u2013' + range[1] + '\u00B0F';
+  }
+
+  // ---------- Build a plan ----------
+  function buildPlan() {
+    var type = radio('type'), exp = +radio('exp'), unit = radio('unit');
+    var goal = GOALS[$('goal').value];
+    var total = +$('total').value;
+
+    var prep = 3, finish = 5;
+    var heat = Math.max(6, HEAT[type][exp] + goal.heatAdj);
+    var cool = goal.cool;
+    var maxRounds = exp === 1 ? 3 : exp === 2 ? 4 : 5;
+
+    // How many heat+cool rounds fit? Last round has no separate cool (the finish phase replaces it).
+    var avail = total - prep - finish;
+    var rounds = Math.max(1, Math.round((avail + cool) / (heat + cool)));
+    rounds = Math.min(maxRounds, rounds);
+
+    // Share the available time across the rounds so the session never runs past the time chosen.
+    if (rounds * heat + (rounds - 1) * cool > avail || rounds > 1) {
+      heat = Math.max(5, Math.floor((avail - (rounds - 1) * cool) / rounds));
+    }
+    // If even one round no longer fits with shorter heat, drop rounds.
+    while (rounds > 1 && rounds * heat + (rounds - 1) * cool > avail) rounds--;
+
+
+    var steps = [{ kind: 'prep', title: 'Prep & hydrate', min: prep,
+      tip: 'Sip water, rinse off, and settle in. Set your sauna to ' + tempText(TEMPS[type][exp], unit) + '.' }];
+    var temp = tempText(TEMPS[type][exp], unit);
+    for (var r = 1; r <= rounds; r++) {
+      steps.push({ kind: 'heat', title: 'Heat round ' + r + ' of ' + rounds, min: heat,
+        tip: 'Target ' + temp + '. Sit lower on the bench if it feels too hot, and breathe steadily.' });
+      if (r < rounds) {
+        steps.push({ kind: 'cool', title: 'Cool-down ' + r, min: cool,
+          tip: 'Step out, cool off, and drink water. Wait until your breathing and heart rate settle before going back in.' });
+      }
+    }
+    steps.push({ kind: 'rest', title: 'Final cool-down & rehydrate', min: finish,
+      tip: 'Sit somewhere cool, sip water, and let your body temperature come down gradually.' });
+
+    var sum = 0, heatMin = 0;
+    steps.forEach(function (s) { sum += s.min; if (s.kind === 'heat') heatMin += s.min; });
+
+    return { steps: steps, rounds: rounds, total: sum, heatMin: heatMin, temp: temp,
+      goal: goal, type: type, exp: exp, unit: unit };
+  }
+
+  // ---------- Rendering ----------
+  var plan = null;
+  var KINDS = { prep: 'c-prep', heat: 'c-heat', cool: 'c-cool', rest: 'c-rest' };
+
+  function renderPlan() {
+    var p = plan;
+    var html = '';
+    html += '<div class="summary">' +
+      stat(p.total + ' min', 'Total') + stat(p.rounds, p.rounds === 1 ? 'Heat round' : 'Heat rounds') +
+      stat(p.heatMin + ' min', 'In the heat') + stat(p.temp, 'Target temp') + '</div>';
+    html += '<div class="timeline" id="timeline" role="img" aria-label="Timeline of your session phases">';
+    p.steps.forEach(function (s, i) {
+      html += '<div class="' + KINDS[s.kind] + '" data-i="' + i + '" style="width:' + (s.min / p.total * 100) + '%" title="' + esc(s.title) + ' (' + s.min + ' min)"></div>';
+    });
+    html += '</div>';
+    html += '<div class="legend"><span><i class="c-prep"></i>Prep</span><span><i class="c-heat"></i>Heat</span><span><i class="c-cool"></i>Cool-down</span><span><i class="c-rest"></i>Final rest</span></div>';
+    html += '<ol class="steps" id="stepList">';
+    p.steps.forEach(function (s, i) {
+      html += '<li data-i="' + i + '"><span class="bar ' + KINDS[s.kind] + '"></span><div><strong>' + esc(s.title) +
+        '</strong><small>' + esc(s.tip) + '</small></div><span class="dur">' + s.min + ' min</span></li>';
+    });
+    html += '</ol>';
+    $('planBody').innerHTML = html;
+
+    var tips = p.goal.tips.slice();
+    tips.push(p.type === 'ir'
+      ? 'Infrared heat is gentler on the air, so rounds run a bit longer at lower temperatures.'
+      : 'With a traditional barrel or cube sauna, adding a little water to the stones raises humidity and heat.');
+    $('tips').innerHTML = tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+  }
+  function stat(b, s) { return '<div class="stat"><b>' + esc(String(b)) + '</b><span>' + esc(s) + '</span></div>'; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  function markProgress() {
+    var idx = timer.index;
+    var items = document.querySelectorAll('#stepList li, #timeline div');
+    for (var i = 0; i < items.length; i++) {
+      var n = +items[i].getAttribute('data-i');
+      items[i].classList.toggle('done', n < idx);
+      items[i].classList.toggle('current', n === idx && timer.state !== 'idle');
+    }
+  }
+
+  // ---------- Timer ----------
+  var timer = { state: 'idle', index: 0, remaining: 0, last: 0, id: null, heatDone: 0 };
+
+  function setPhaseUI() {
+    var s = plan.steps[timer.index];
+    var colors = { prep: 'var(--prep)', heat: 'var(--heat)', cool: 'var(--cool)', rest: 'var(--rest)' };
+    $('ringProg').style.stroke = colors[s.kind];
+    $('phaseTitle').textContent = s.title;
+    $('phaseTip').textContent = s.tip;
+    $('phaseSmall').textContent = ({ prep: 'Prep', heat: 'Heat', cool: 'Cool', rest: 'Rest' })[s.kind];
+    markProgress();
+  }
+  function draw() {
+    var s = plan.steps[timer.index];
+    var full = s.min * 60;
+    $('timeLeft').textContent = fmt(timer.remaining);
+    $('ringProg').style.strokeDashoffset = String(CIRC * (1 - timer.remaining / full));
+    document.title = timer.state === 'running' ? fmt(timer.remaining) + ' \u00B7 ' + s.title : 'Sauna Session Planner | Kade Andrus';
+  }
+  function loadPhase(i) {
+    timer.index = i;
+    timer.remaining = plan.steps[i].min * 60;
+    setPhaseUI();
+    draw();
+  }
+  function speed() { return $('optDemo').checked ? 10 : 1; }
+
+  function tick() {
+    var now = Date.now();
+    timer.remaining -= (now - timer.last) / 1000 * speed();
+    timer.last = now;
+    if (timer.remaining <= 0) { nextPhase(true); return; }
+    draw();
+  }
+  function nextPhase(fromTimer) {
+    var done = plan.steps[timer.index];
+    if (done.kind === 'heat') timer.heatDone += done.min;
+    if (timer.index >= plan.steps.length - 1) { finish(); return; }
+    loadPhase(timer.index + 1);
+    if (fromTimer) { beep(plan.steps[timer.index].kind === 'heat' ? 2 : 1); if (navigator.vibrate) navigator.vibrate(200); }
+    timer.last = Date.now();
+  }
+  function finish() {
+    clearInterval(timer.id); timer.id = null; timer.state = 'finished';
+    $('timeLeft').textContent = '00:00';
+    $('ringProg').style.strokeDashoffset = String(CIRC);
+    $('phaseTitle').textContent = 'Session complete!';
+    $('phaseTip').textContent = 'Nice work. Rehydrate and rest. Save this session to your log below if you like.';
+    $('phaseSmall').textContent = 'Done';
+    $('btnStart').textContent = 'Save to log'; $('btnStart').disabled = false;
+    $('btnSkip').disabled = true;
+    document.title = 'Sauna Session Planner | Kade Andrus';
+    beep(3);
+    markProgress();
+    document.querySelectorAll('#stepList li, #timeline div').forEach(function (el) { el.classList.add('done'); el.classList.remove('current'); });
+  }
+  function startTimer() {
+    timer.state = 'running'; timer.last = Date.now();
+    timer.id = setInterval(tick, 250);
+    $('btnStart').textContent = 'Pause';
+    $('btnSkip').disabled = false; $('btnReset').disabled = false;
+    markProgress();
+  }
+  function pauseTimer() {
+    clearInterval(timer.id); timer.id = null; timer.state = 'paused';
+    $('btnStart').textContent = 'Resume';
+    draw();
+  }
+  function resetTimer() {
+    clearInterval(timer.id); timer.id = null; timer.state = 'idle'; timer.heatDone = 0;
+    $('btnStart').textContent = 'Start'; $('btnStart').disabled = false;
+    $('btnSkip').disabled = true; $('btnReset').disabled = true;
+    loadPhase(0);
+  }
+
+  $('btnStart').addEventListener('click', function () {
+    ensureAudio();
+    if (timer.state === 'idle' || timer.state === 'paused') startTimer();
+    else if (timer.state === 'running') pauseTimer();
+    else if (timer.state === 'finished') { saveSession(); resetTimer(); }
+  });
+  $('btnSkip').addEventListener('click', function () { if (timer.state === 'running' || timer.state === 'paused') { var was = timer.state; nextPhase(false); if (timer.state !== 'finished') { timer.last = Date.now(); if (was === 'paused') draw(); } } });
+  $('btnReset').addEventListener('click', resetTimer);
+
+  // ---------- Sound ----------
+  var audio = null;
+  function ensureAudio() {
+    if (!audio && window.AudioContext) { try { audio = new AudioContext(); } catch (e) { audio = null; } }
+    if (audio && audio.state === 'suspended') audio.resume();
+  }
+  function beep(n) {
+    if (!$('optBeep').checked || !audio) return;
+    for (var i = 0; i < n; i++) {
+      (function (i) {
+        var o = audio.createOscillator(), g = audio.createGain();
+        o.type = 'sine'; o.frequency.value = 660 + i * 110;
+        var t = audio.currentTime + i * 0.28;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.25, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+        o.connect(g); g.connect(audio.destination);
+        o.start(t); o.stop(t + 0.25);
+      })(i);
+    }
+  }
+
+  // ---------- Checklist ----------
+  var CK = 'ka_sauna_checklist_v1';
+  function renderChecklist() {
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(CK) || '{}'); } catch (e) {}
+    $('checklist').innerHTML = CHECKLIST.map(function (t, i) {
+      return '<li><label><input type="checkbox" data-k="' + i + '"' + (saved[i] ? ' checked' : '') + '> ' + esc(t) + '</label></li>';
+    }).join('');
+    $('checklist').addEventListener('change', function (e) {
+      var k = e.target.getAttribute('data-k'); if (k === null) return;
+      saved[k] = e.target.checked;
+      try { localStorage.setItem(CK, JSON.stringify(saved)); } catch (err) {}
+    });
+  }
+
+  // ---------- Session log (localStorage) ----------
+  var LK = 'ka_sauna_log_v1';
+  function readLog() { try { return JSON.parse(localStorage.getItem(LK) || '[]'); } catch (e) { return []; } }
+  function writeLog(a) { try { localStorage.setItem(LK, JSON.stringify(a)); } catch (e) {} }
+  function dayKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+
+  function saveSession() {
+    var log = readLog();
+    log.unshift({ t: Date.now(), goal: plan.goal.name, type: plan.type === 'ir' ? 'Infrared' : 'Traditional', rounds: plan.rounds,
+      heat: plan.heatMin, total: plan.total });
+    writeLog(log.slice(0, 100));
+    renderLog();
+  }
+  function renderLog() {
+    var log = readLog();
+    var mins = log.reduce(function (a, s) { return a + s.heat; }, 0);
+    // Day streak: consecutive days ending today (or yesterday) with at least one session.
+    var days = {}; log.forEach(function (s) { days[dayKey(new Date(s.t))] = true; });
+    var streak = 0, d = new Date();
+    if (!days[dayKey(d)]) d.setDate(d.getDate() - 1);
+    while (days[dayKey(d)]) { streak++; d.setDate(d.getDate() - 1); }
+    $('logCount').textContent = log.length; $('logMin').textContent = mins; $('logStreak').textContent = streak;
+
+    if (!log.length) { $('logBody').innerHTML = '<p class="empty">No sessions saved yet. Finish a timer run to save one.</p>'; return; }
+    var rows = log.slice(0, 8).map(function (s, i) {
+      var dt = new Date(s.t);
+      return '<tr><td>' + esc(dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })) + '</td><td>' + esc(s.type) + '</td><td>' +
+        esc(s.goal) + '</td><td>' + s.rounds + ' &times; / ' + s.heat + ' min heat</td><td><button class="ghost" data-del="' + i + '" aria-label="Delete this log entry">Remove</button></td></tr>';
+    }).join('');
+    $('logBody').innerHTML = '<table><thead><tr><th>Date</th><th>Sauna</th><th>Goal</th><th>Rounds</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<p style="margin:10px 0 0"><button class="ghost" id="btnClear">Clear entire log</button></p>';
+  }
+  $('logBody').addEventListener('click', function (e) {
+    var del = e.target.getAttribute('data-del');
+    if (del !== null) { var log = readLog(); log.splice(+del, 1); writeLog(log); renderLog(); }
+    if (e.target.id === 'btnClear' && window.confirm('Clear all saved sessions from this browser?')) { writeLog([]); renderLog(); }
+  });
+
+  // ---------- Wire up ----------
+  $('total').addEventListener('input', function () { $('totalOut').textContent = this.value + ' min'; });
+  $('btnGenerate').addEventListener('click', generate);
+  ['goal'].forEach(function (id) { $(id).addEventListener('change', generate); });
+  document.querySelectorAll('input[name=type],input[name=exp],input[name=unit]').forEach(function (el) { el.addEventListener('change', generate); });
+  $('total').addEventListener('change', generate);
+
+  function generate() {
+    if (timer.id) { clearInterval(timer.id); timer.id = null; }
+    plan = buildPlan();
+    renderPlan();
+    timer.state = 'idle'; timer.heatDone = 0;
+    $('btnStart').textContent = 'Start'; $('btnStart').disabled = false;
+    $('btnSkip').disabled = true; $('btnReset').disabled = true;
+    loadPhase(0);
+  }
+
+  renderChecklist();
+  renderLog();
+  generate();
+
+  // Tiny hook for automated checks (not used by the page itself).
+  window.__saunaPlanner = { getPlan: function () { return plan; }, timer: timer };
+})();
+</script>
+</body>
+</html>
