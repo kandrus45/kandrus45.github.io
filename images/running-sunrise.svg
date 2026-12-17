@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" role="img" aria-label="Illustration of a runner on a winding road at sunrise with mountains in the background">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#071530"/>
+      <stop offset="0.5" stop-color="#1c4a86"/>
+      <stop offset="1" stop-color="#8dbbea"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="0.35" stop-color="#d6e8fb" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#d6e8fb" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22324f"/>
+      <stop offset="1" stop-color="#060b16"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0c1d3a"/>
+      <stop offset="1" stop-color="#050b18"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Sky -->
+  <rect width="1200" height="640" fill="url(#sky)"/>
+  <circle cx="800" cy="350" r="260" fill="url(#glow)"/>
+  <circle cx="800" cy="350" r="72" fill="#f6faff"/>
+
+  <!-- Distant mountains -->
+  <polygon points="0,420 150,270 290,380 430,230 600,390 740,300 900,400 1060,250 1200,400 1200,500 0,500" fill="#153566"/>
+  <polygon points="430,230 470,282 450,272 430,290 410,272 392,282" fill="#eaf3fc"/>
+  <polygon points="1060,250 1098,298 1078,288 1060,304 1042,288 1026,298" fill="#eaf3fc"/>
+
+  <!-- Near hills -->
+  <path d="M0,470 C200,410 360,500 560,450 C780,400 960,490 1200,430 L1200,540 L0,540 Z" fill="#0b2044"/>
+
+  <!-- Ground -->
+  <rect y="520" width="1200" height="120" fill="url(#ground)"/>
+
+  <!-- Road: perspective, from vanishing point near (640,520) widening to bottom -->
+  <path d="M600,520 L680,520 L1040,640 L300,640 Z" fill="url(#road)"/>
+  <path d="M600,520 L680,520" stroke="#ffffff" stroke-width="0"/>
+  <!-- edge lines -->
+  <path d="M604,522 L312,640" stroke="#dbe8f7" stroke-width="3" opacity="0.55"/>
+  <path d="M676,522 L1028,640" stroke="#dbe8f7" stroke-width="3" opacity="0.55"/>
+  <!-- center dashes -->
+  <polygon points="638,524 643,524 646,540 635,540" fill="#ffffff" opacity="0.9"/>
+  <polygon points="632,552 648,552 652,576 628,576" fill="#ffffff" opacity="0.9"/>
+  <polygon points="624,590 657,590 662,624 619,624" fill="#ffffff" opacity="0.9"/>
+
+  <!-- Runner (side view, mid-stride, running toward the sunrise) -->
+  <g transform="translate(640,545) scale(1.25)" fill="#04070e" stroke="#04070e" stroke-linecap="round" stroke-linejoin="round">
+    <!-- head -->
+    <circle cx="14" cy="-150" r="14" stroke="none"/>
+    <!-- torso leaning forward -->
+    <path d="M4,-134 C10,-136 22,-136 28,-132 C30,-112 28,-92 24,-74 L2,-76 C-2,-96 -1,-116 4,-134 Z" stroke="none"/>
+    <!-- shorts -->
+    <path d="M0,-78 L26,-76 L30,-54 L16,-56 L12,-64 L6,-54 L-6,-58 Z" stroke="none"/>
+    <!-- back arm swinging back -->
+    <polyline points="8,-126 -12,-108 -28,-120" fill="none" stroke-width="10"/>
+    <!-- front arm bent forward -->
+    <polyline points="24,-126 40,-108 30,-90" fill="none" stroke-width="10"/>
+    <!-- front leg: knee lifted -->
+    <polyline points="16,-62 46,-50 40,-18" fill="none" stroke-width="13"/>
+    <!-- back leg: extended behind, heel up -->
+    <polyline points="8,-62 -16,-32 -46,-22" fill="none" stroke-width="13"/>
+    <!-- shoes -->
+    <path d="M32,-20 L54,-14 L54,-8 L34,-8 Z" stroke="none" fill="#04070e"/>
+    <path d="M-44,-30 L-60,-20 L-57,-14 L-42,-20 Z" stroke="none"/>
+  </g>
+
+  <!-- Mile marker -->
+  <g transform="translate(1050,486)">
+    <rect x="-3" y="0" width="6" height="60" fill="#0a1120"/>
+    <rect x="-36" y="-36" width="72" height="40" rx="6" fill="#ffffff"/>
+    <text x="0" y="-8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="bold" fill="#0a1a33">13.1</text>
+  </g>
+</svg>
