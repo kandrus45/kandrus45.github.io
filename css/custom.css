@@ -1,0 +1,101 @@
+/* ==========================================================
+   Custom CSS 1 - Kade Andrus professional pages
+   (index.html, about.html, post.html)
+   A few blue / black / white touches on top of the
+   Start Bootstrap "Clean Blog" theme (css/styles.css).
+   ========================================================== */
+
+/* Theme accent (teal) -> professional blue */
+:root {
+  --bs-primary: #0b3d91;
+  --bs-primary-rgb: 11, 61, 145;
+}
+
+a:hover,
+.post-preview > a:hover,
+.post-preview > a:focus {
+  color: #0b3d91;
+}
+
+/* Preview cards: blue accent bar on hover */
+.post-preview {
+  padding-left: 1rem;
+  border-left: 4px solid transparent;
+  transition: border-color 0.15s ease;
+}
+
+.post-preview:hover {
+  border-left-color: #1f6feb;
+}
+
+/* Quote in the IS 201 post */
+blockquote.blockquote {
+  border-left: 4px solid #0b3d91;
+  padding: 0.25rem 0 0.25rem 1.25rem;
+  color: #111827;
+  font-style: italic;
+}
+
+/* Footer: soft blue-gray band */
+footer.border-top {
+  background-color: #f3f6fb;
+  border-top: 1px solid #d6deea !important;
+}
+
+/* ---------- HTML resume (about.html) ---------- */
+.resume-section-title {
+  margin-top: 2.25rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 2px solid #0b3d91;
+  color: #071a3a;
+  font-size: 1.35rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.resume-entry {
+  margin-bottom: 1.5rem;
+}
+
+.resume-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+}
+
+.resume-role {
+  margin-bottom: 0.1rem;
+  font-size: 1.15rem;
+  color: #111827;
+}
+
+.resume-org {
+  font-weight: 700;
+  color: #0b3d91;
+}
+
+.resume-loc {
+  font-style: italic;
+  color: #4b5563;
+}
+
+.resume-date {
+  white-space: nowrap;
+  font-weight: 700;
+  color: #0b3d91;
+}
+
+.resume-list {
+  margin-top: 0.5rem;
+  padding-left: 1.25rem;
+}
+
+.resume-list li {
+  margin-bottom: 0.3rem;
+}
+
+.resume-list li::marker {
+  color: #0b3d91;
+}

@@ -1,0 +1,221 @@
+/* ==========================================================
+   Custom CSS 2 - from-scratch stylesheet for html/scratch.html
+   Written by hand: no Bootstrap classes or code.
+   ========================================================== */
+
+/* Rule 1: custom page background color, font family, and font color */
+body {
+    margin: 0;
+    background-color: #e8f0fc;            /* custom background color */
+    color: #14213d;                        /* font color */
+    font-family: "Trebuchet MS", Verdana, Arial, sans-serif;   /* font family */
+    font-size: 17px;
+    line-height: 1.6;
+}
+
+/* Rule 2: headings - font color + font family */
+h1, h2, h3 {
+    font-family: Georgia, "Times New Roman", serif;
+    color: #0a2a66;
+    line-height: 1.2;
+}
+
+h1 { font-size: 2.6rem; margin: 0.3rem 0 1rem; }
+h2 { font-size: 1.8rem; margin-top: 0; }
+h3 { font-size: 1.3rem; margin: 0 0 0.4rem; }
+
+/* Rule 3: links */
+a {
+    color: #0b3d91;
+    font-weight: bold;
+}
+a:hover { color: #1f6feb; }
+
+/* DIV 1: top navigation bar - flexbox layout, sticky position */
+.top-nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 12px 32px;
+    background-color: #071a3a;
+}
+
+.top-nav .brand {
+    color: #ffffff;
+    font-family: Georgia, serif;
+    font-size: 1.4rem;
+    font-weight: bold;
+}
+
+.top-nav nav a {
+    color: #dbe6f7;
+    text-decoration: none;
+    margin-left: 18px;
+    font-size: 0.95rem;
+}
+
+.top-nav nav a:hover { color: #ffffff; text-decoration: underline; }
+
+.top-nav nav a.app-link {
+    background-color: #1f6feb;
+    color: #ffffff;
+    padding: 6px 14px;
+    border-radius: 4px;
+}
+
+/* DIV 2: hero - flexbox puts the image beside the text */
+.hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 32px;
+    max-width: 1100px;
+    margin: 36px auto;
+    padding: 0 24px;
+}
+
+.hero-image {
+    flex: 1 1 420px;
+    max-width: 100%;
+    width: 480px;
+    height: auto;
+    border-radius: 10px;
+    border: 4px solid #ffffff;
+    box-shadow: 0 6px 18px rgba(7, 26, 58, 0.35);
+}
+
+.hero-text {
+    flex: 1 1 340px;
+}
+
+.eyebrow {
+    margin: 0;
+    color: #0b3d91;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.85rem;
+}
+
+.lead { font-size: 1.15rem; }
+
+.jump-link {
+    display: inline-block;
+    margin-top: 6px;
+}
+
+/* DIV 3: content row - two cards side by side with margins */
+.content-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 28px;
+    max-width: 1100px;
+    margin: 0 auto 40px;
+    padding: 0 24px;
+}
+
+/* DIV 4: cards - padding, margins, background, border */
+.card {
+    flex: 1 1 400px;
+    box-sizing: border-box;
+    background-color: #ffffff;
+    border-left: 6px solid #0b3d91;
+    border-radius: 6px;
+    padding: 24px 28px;
+    box-shadow: 0 2px 8px rgba(7, 26, 58, 0.15);
+}
+
+.plan-list > li { margin-bottom: 14px; }
+.plan-list ul { margin-top: 6px; list-style-type: square; }
+
+.back-top { display: inline-block; margin-top: 8px; }
+
+/* DIV 5: media section - centered block with margins */
+.media-section {
+    max-width: 1252px;
+    margin: 0 auto 40px;
+    padding: 28px 24px 8px;
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+.media-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+}
+
+.media-card p { margin-top: 0; }
+
+/* Responsive 16:9 box for the YouTube iframe (positioned absolutely) */
+.video-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 720px;
+    aspect-ratio: 16 / 9;                /* keeps the 16:9 video shape */
+    background-color: #000000;
+}
+
+.video-wrapper iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.tableau-wrapper {
+    overflow-x: auto;
+    margin-bottom: 20px;
+    min-height: 1227px;      /* reserves space for the 1200 x 1227 dashboard while it loads */
+}
+
+/* DIV 6: app banner - flex row, distinct blue block */
+.app-banner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    max-width: 1204px;
+    margin: 0 auto 40px;
+    padding: 24px 32px;
+    background-color: #0b3d91;
+    color: #ffffff;
+    border-radius: 8px;
+}
+
+.app-banner h2 { color: #ffffff; margin-bottom: 4px; }
+.app-banner p { margin: 0; }
+
+.button {
+    display: inline-block;
+    background-color: #ffffff;
+    color: #0b3d91;
+    padding: 12px 22px;
+    border-radius: 4px;
+    text-decoration: none;
+}
+
+.button:hover { background-color: #dbe6f7; color: #071a3a; }
+
+/* DIV 7: footer - centered text */
+.footer {
+    text-align: center;
+    padding: 20px 12px 32px;
+    background-color: #071a3a;
+    color: #dbe6f7;
+}
+
+.footer p { margin: 4px 0; }
+.footer a { color: #ffffff; }
+
+/* Keep on-page anchor targets from hiding under the sticky nav */
+#running-tips, #watch { scroll-margin-top: 80px; }
